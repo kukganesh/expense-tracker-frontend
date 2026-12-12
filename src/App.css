@@ -1,0 +1,14 @@
+.table {
+  border: 1px solid;
+  text-align: center;
+}
+
+.tr {
+  border: 1px solid;  
+}
+
+.body {
+  text-align: center;
+  display: grid;
+  justify-content: center;
+}
