@@ -3,12 +3,23 @@ import "./App.css"
 
 const API = "http://127.0.0.1:8000";
 
+
+
 function App() {
   const [expenses, setExpenses] = useState([]);
   const [id, setId] = useState(null)
   const [item, setItem] = useState("")
   const [amount, setAmount] = useState("")
   const [error, setError] = useState("")
+  const [editingId, setEditingId] = useState(null)
+  const [editItem, setEditItem] = useState("")
+  const [editAmount, setEditAmount] = useState("")
+
+  function startEdit(expense) {
+    setEditingId(expense.id)
+    setEditItem(expense.item)
+    setEditAmount(expense.amount)
+  }
 
   const loadExpenses = () => {
     fetch(`${API}/expenses`)
@@ -48,6 +59,24 @@ function App() {
     })
   }
 
+  const updateExpense = () => {
+      fetch(`${API}/expenses/${editingId}?item=${encodeURIComponent(editItem)}&amount=${editAmount}`, {
+      method : "PATCH",
+    }).then((res) => {
+      if(!res.ok) {
+        setError("Invalid")
+        return;
+      }
+
+      setError("")
+      setEditingId(null)
+      setEditAmount("")
+      setEditItem("")
+      loadExpenses();
+    })
+  }
+
+
   useEffect(() => {
     loadExpenses();
   }, []);
@@ -70,6 +99,7 @@ function App() {
               <td className="tr">{expense.item}</td>
               <td className="tr">{expense.amount}</td>
               <td className="tr"><input type="radio" name = "ID"  onChange={() => setId(expense.id)}></input></td>
+              <td className="tr"><button onClick={e => startEdit(expense)}>Edit</button></td>
             </tr>
           ))
         }
@@ -80,6 +110,16 @@ function App() {
     <input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Amount"/>
     <button onClick={addExpense}>Add Button</button>
     <p>Id selected to be deleted {id}</p>
+    
+    {editingId ? <div>
+        <p>Editing id: {editingId}</p>
+        <br></br>
+        <input type="text" value={editItem} onChange={e => setEditItem(e.target.value)} placeholder="Item Name" />
+        <input type="text" value={editAmount} onChange={e => setEditAmount(e.target.value)} placeholder="Amount" />
+        <button onClick={updateExpense}>Edit expense with id: {editingId}</button>
+    </div> : null}
+    
+    <br></br>
     <button onClick={deleteExpense}>Delete Selected Expense</button>
     {error && <p>{error}</p>}
   </div>;
