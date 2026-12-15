@@ -1,16 +1,66 @@
-# React + Vite
+# Expense Tracker Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A small React page for the [Expense Tracker API](https://github.com/kukganesh/expense-tracker-api). It lists expenses and lets you add, edit and delete them.
 
-Currently, two official plugins are available:
+- **Live site:** https://expense-tracker-frontend-lime-chi.vercel.app/
+- **API it talks to:** https://expense-tracker-api-c9bu.onrender.com (docs at `/docs`)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> The API runs on a free Render instance. It sleeps after about 15 minutes without requests, so the first load can take around 50 seconds. The demo data can also reset when the API restarts.
 
-## React Compiler
+![Screenshot of the expense tracker](screenshot.png)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## What it does
 
-## Expanding the Oxlint configuration
+- Shows all expenses in a table
+- Adds an expense (item and amount) and shows an error if the API refuses it
+- Edits an expense with an Edit button (sends a PATCH request)
+- Deletes the selected expense
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Tech stack
+
+- React (with Vite)
+- `fetch` for GET, POST, PATCH and DELETE calls
+- `useState` and `useEffect` for state and loading data
+- Deployed on Vercel
+
+## Run it locally
+
+You need Node.js and the API running on port 8000 (see the API repo).
+
+```powershell
+npm install
+npm run dev
+```
+
+Open http://localhost:5173.
+
+By default the page talks to `http://127.0.0.1:8000`. To point it at another API, set `VITE_API_URL` before you start it, or in your host's environment variables:
+
+```powershell
+$env:VITE_API_URL = "https://expense-tracker-api-c9bu.onrender.com"
+npm run dev
+```
+
+## How it talks to the API
+
+| Action | Request |
+|---|---|
+| Load the table | `GET /expenses` |
+| Add | `POST /expenses` with a JSON body `{ "item": "...", "amount": 0 }` |
+| Edit | `PATCH /expenses/{id}?item=...&amount=...` (query parameters) |
+| Delete | `DELETE /expenses/{id}` |
+
+The API has to allow this page's address in its CORS settings, or the browser blocks the calls.
+
+## What I learned
+
+- `useEffect` with `[]` runs once. Putting the data itself in the array made an endless fetch loop.
+- `fetch` does not fail on 400 or 422, so I check `res.ok`.
+- A browser blocks calls to another address unless the API allows it (CORS).
+- Environment variables that start with `VITE_` are available in the page, so the same code runs locally and when deployed.
+
+## Next
+
+- Edit a row in place instead of using separate boxes
+- Send PATCH as a JSON body once the API supports it
+- Loading and "waking up" messages for the free-tier delay
