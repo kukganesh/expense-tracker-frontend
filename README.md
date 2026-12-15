@@ -52,6 +52,11 @@ npm run dev
 
 The API has to allow this page's address in its CORS settings, or the browser blocks the calls.
 
+## How this was built
+
+- I wrote the React logic myself: the state, the data loading with `useEffect`, and the add, edit and delete calls, including the debugging.
+- The styling in `src/App.css` was written with AI (Claude), because design is not my strength yet. I attached the class names in the JSX myself. I use AI to explain errors and concepts, and for the visual styling.
+
 ## What I learned
 
 - `useEffect` with `[]` runs once. Putting the data itself in the array made an endless fetch loop.
@@ -61,6 +66,7 @@ The API has to allow this page's address in its CORS settings, or the browser bl
 
 ## Next
 
+- Learn CSS properly and restyle the page myself
 - Edit a row in place instead of using separate boxes
 - Send PATCH as a JSON body once the API supports it
 - Loading and "waking up" messages for the free-tier delay

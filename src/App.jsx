@@ -87,7 +87,9 @@ function App() {
       <tr className="tr">
         <th className="tr">ID</th>
         <th className="tr">Item Name</th>
-        <th className="tr">Amount</th>
+        <th className="tr amount">Amount</th>
+        <th className="tr">Delete?</th>
+        <th className="tr"></th>
       </tr>
       </thead>
       <tbody>
@@ -96,31 +98,36 @@ function App() {
             <tr className="tr" key={expense.id}>
               <td className="tr">{expense.id}</td>
               <td className="tr">{expense.item}</td>
-              <td className="tr">{expense.amount}</td>
+              <td className="tr amount">{expense.amount}</td>
               <td className="tr"><input type="radio" name = "ID"  onChange={() => setId(expense.id)}></input></td>
-              <td className="tr"><button onClick={e => startEdit(expense)}>Edit</button></td>
+              <td className="btn small"><button onClick={e => startEdit(expense)}>Edit</button></td>
             </tr>
           ))
         }
       </tbody>
     </table>
+    <br></br>
+    <div className="form-row"> 
     <h2>Add an Expense</h2>
     <input type="text" value={item} onChange={e => setItem(e.target.value)} placeholder="Item"/>
     <input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Amount"/>
-    <button onClick={addExpense}>Add Button</button>
-    <p>Id selected to be deleted {id}</p>
+    <button className="btn" onClick={addExpense}>Add Button</button>
+    </div>
     
-    {editingId ? <div>
+    {editingId ? <div className="panel">
         <p>Editing id: {editingId}</p>
         <br></br>
         <input type="text" value={editItem} onChange={e => setEditItem(e.target.value)} placeholder="Item Name" />
         <input type="text" value={editAmount} onChange={e => setEditAmount(e.target.value)} placeholder="Amount" />
-        <button onClick={updateExpense}>Edit expense with id: {editingId}</button>
+        <button className="btn" onClick={updateExpense}>Edit expense with id: {editingId}</button>
     </div> : null}
     
     <br></br>
-    <button onClick={deleteExpense}>Delete Selected Expense</button>
-    {error && <p>{error}</p>}
+    <div className="panel p">
+    <p className="hint">Id selected to be deleted {id}</p>
+    <button className="btn danger" onClick={deleteExpense}>Delete Selected Expense</button>
+    </div>
+    {error && <p className="error">{error}</p>}
   </div>;
 }
 
