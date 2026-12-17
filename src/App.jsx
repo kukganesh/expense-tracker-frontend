@@ -157,7 +157,7 @@ function App() {
     { token ?
     <div className="LoginCard"> 
     <p>Logged in</p>
-    <button onClick={() => {logout}}>Logout</button>
+    <button onClick={() => logout()}>Logout</button>
     </div>
     :
     <div className="LoginCard">
