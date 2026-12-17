@@ -90,7 +90,8 @@ input[type="radio"] {
 
 /* Inputs */
 input[type="text"],
-input[type="number"] {
+input[type="number"],
+input[type="password"] {
   flex: 1;
   min-width: 140px;
   padding: 9px 12px;
@@ -102,7 +103,8 @@ input[type="number"] {
 }
 
 input[type="text"]:focus,
-input[type="number"]:focus {
+input[type="number"]:focus,
+input[type="password"]:focus {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
   border-color: var(--accent);
@@ -112,6 +114,12 @@ input[type="number"]:focus {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: 28px;
+}
+
+.form-row h2 {
+  flex-basis: 100%;
+  margin: 0 0 4px;
 }
 
 /* Buttons */
@@ -183,4 +191,120 @@ input[type="number"]:focus {
   margin-top: 12px;
   color: var(--danger);
   font-weight: 600;
+}
+
+/* Login card: shows the login form, or "Logged in" and Logout */
+.LoginCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.LoginCard h2 {
+  flex-basis: 100%;
+  margin: 0 0 4px;
+}
+
+.LoginCard p {
+  flex: 1;
+  margin: 0;
+  font-weight: 600;
+}
+
+.LoginCard button {
+  padding: 9px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.LoginCard button:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+/* Logout sits right after the "Logged in" text: make it the quiet button */
+.LoginCard p + button {
+  background: transparent;
+  color: var(--accent);
+}
+
+.LoginCard p + button:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* The Edit cell has the classes "btn small", so undo the button look on the
+   cell itself and style the button inside it instead */
+td.btn.small {
+  width: 1%;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  white-space: nowrap;
+}
+
+td.btn.small:hover {
+  background: transparent;
+  color: inherit;
+}
+
+tbody tr:last-child td.btn.small {
+  border-bottom: 0;
+}
+
+tbody tr:hover td.btn.small {
+  background: #f8fafc;
+}
+
+td.btn.small button {
+  padding: 4px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+td.btn.small button:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* Inputs inside the edit panel are not in a flex row, so give them spacing */
+.panel input {
+  margin: 0 8px 8px 0;
+}
+
+/* Register is the quiet button, Login stays the main one */
+.LoginCard button + button {
+  background: transparent;
+  color: var(--accent);
+}
+
+.LoginCard button + button:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* The "Account created" line goes on its own row under the buttons */
+.LoginCard p.hint {
+  flex: 0 0 100%;
+  margin: 4px 0 0;
+  font-weight: 400;
 }

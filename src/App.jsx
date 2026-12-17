@@ -13,6 +13,58 @@ function App() {
   const [editingId, setEditingId] = useState(null)
   const [editItem, setEditItem] = useState("")
   const [editAmount, setEditAmount] = useState("")
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [token, setToken] = useState(localStorage.getItem("token") || "")
+  const [info, setInfo] = useState("")
+
+  const register = () => {
+    fetch(`${API}/register` , {
+    method : "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username : username, password : password}), 
+  }).then((res) => {
+    if (res.status == 409) {
+      setError("UserName Already Taken")
+      return null;
+    } else if (!res.ok) {
+      setError("Username needed, and password of at least 6 characters")
+      return null;
+    }
+    setError("")
+    setInfo("Account created. Now Login.")
+    setPassword("")
+  }) 
+  }
+
+  const login = () => {
+    fetch(`${API}/login`,{
+    method : "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username : username, password : password}), 
+  }).then((res) => {
+    if (!res.ok) {
+      setError("Wrong username or password")
+      return;    
+    }
+    return res.json();
+  }).then((data) => {
+      if (data) {
+        setToken(data.access_token)
+        localStorage.setItem("token", data.access_token)
+        setError("")
+        setUsername("")
+        setPassword("")
+        setInfo("")
+      }
+  });
+  };
+
+  const logout = () => {
+    setToken("")
+    setExpenses([])
+    localStorage.removeItem("token")
+  }
 
   function startEdit(expense) {
     setEditingId(expense.id)
@@ -21,15 +73,33 @@ function App() {
   }
 
   const loadExpenses = () => {
-    fetch(`${API}/expenses`)
-      .then((res) => res.json())
-      .then((data) => setExpenses(data));
+    fetch(`${API}/expenses`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (res.status === 401) {
+          logout()
+          setError("Session expired. Please log in again.")
+          return null;
+        }
+        if (!res.ok) {
+          setError("Please log in")
+          return null;
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (data) setExpenses(data)
+      });
   };
 
   const addExpense = () => {
     fetch(`${API}/expenses`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { 
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify({ item: item, amount: Number(amount) }),
     }).then((res) => {
       if (!res.ok) {
@@ -46,6 +116,7 @@ function App() {
   const deleteExpense = () => {
     fetch (`${API}/expenses/${id}`, {
       method : "DELETE",
+      headers : {Authorization: `Bearer ${token}`}
     }).then((res) => {
       if (!res.ok) {
         setError("Invalid")
@@ -61,6 +132,7 @@ function App() {
   const updateExpense = () => {
       fetch(`${API}/expenses/${editingId}?item=${encodeURIComponent(editItem)}&amount=${editAmount}`, {
       method : "PATCH",
+      headers : {Authorization: `Bearer ${token}`,}
     }).then((res) => {
       if(!res.ok) {
         setError("Invalid")
@@ -77,11 +149,25 @@ function App() {
 
 
   useEffect(() => {
-    loadExpenses();
-  }, []);
+    if (token) loadExpenses();
+  }, [token]);
 
   return <div className="body">
     <h1>Expense Tracker</h1>
+    { token ?
+    <div className="LoginCard"> 
+    <p>Logged in</p>
+    <button onClick={() => {logout}}>Logout</button>
+    </div>
+    :
+    <div className="LoginCard">
+    <h2>Login</h2>
+    <input type="text" value={username} onChange={e => setUsername(e.target.value)} placeholder="Enter UserName" />
+    <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter Password" />
+    <button onClick={login}>Login</button>
+    <button onClick={register}>Register</button>
+    {info && <p className="hint">{info}</p>}
+    </div>}
     <table className="table">
       <thead>
       <tr className="tr">
