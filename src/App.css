@@ -290,3 +290,21 @@ td.btn.small button:hover {
 .panel input {
   margin: 0 8px 8px 0;
 }
+
+/* Register is the quiet button, Login stays the main one */
+.LoginCard button + button {
+  background: transparent;
+  color: var(--accent);
+}
+
+.LoginCard button + button:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* The "Account created" line goes on its own row under the buttons */
+.LoginCard p.hint {
+  flex: 0 0 100%;
+  margin: 4px 0 0;
+  font-weight: 400;
+}

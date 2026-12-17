@@ -15,7 +15,27 @@ function App() {
   const [editAmount, setEditAmount] = useState("")
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [token, setToken] = useState("")
+  const [token, setToken] = useState(localStorage.getItem("token") || "")
+  const [info, setInfo] = useState("")
+
+  const register = () => {
+    fetch(`${API}/register` , {
+    method : "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username : username, password : password}), 
+  }).then((res) => {
+    if (res.status == 409) {
+      setError("UserName Already Taken")
+      return null;
+    } else if (!res.ok) {
+      setError("Username needed, and password of at least 6 characters")
+      return null;
+    }
+    setError("")
+    setInfo("Account created. Now Login.")
+    setPassword("")
+  }) 
+  }
 
   const login = () => {
     fetch(`${API}/login`,{
@@ -31,12 +51,20 @@ function App() {
   }).then((data) => {
       if (data) {
         setToken(data.access_token)
+        localStorage.setItem("token", data.access_token)
         setError("")
         setUsername("")
         setPassword("")
+        setInfo("")
       }
   });
   };
+
+  const logout = () => {
+    setToken("")
+    setExpenses([])
+    localStorage.removeItem("token")
+  }
 
   function startEdit(expense) {
     setEditingId(expense.id)
@@ -49,6 +77,11 @@ function App() {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => {
+        if (res.status === 401) {
+          logout()
+          setError("Session expired. Please log in again.")
+          return null;
+        }
         if (!res.ok) {
           setError("Please log in")
           return null;
@@ -124,7 +157,7 @@ function App() {
     { token ?
     <div className="LoginCard"> 
     <p>Logged in</p>
-    <button onClick={() => { setToken(""); setExpenses([]) }}>Logout</button>
+    <button onClick={() => {logout}}>Logout</button>
     </div>
     :
     <div className="LoginCard">
@@ -132,6 +165,8 @@ function App() {
     <input type="text" value={username} onChange={e => setUsername(e.target.value)} placeholder="Enter UserName" />
     <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter Password" />
     <button onClick={login}>Login</button>
+    <button onClick={register}>Register</button>
+    {info && <p className="hint">{info}</p>}
     </div>}
     <table className="table">
       <thead>
